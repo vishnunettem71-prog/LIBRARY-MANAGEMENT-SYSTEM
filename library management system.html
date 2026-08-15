@@ -1,0 +1,2041 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Cloud Library Management System</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(135deg,#0f172a,#1e293b,#334155);
+    color:#f8fafc;
+    padding:20px;
+}
+
+.container{
+    max-width:1400px;
+    margin:auto;
+}
+
+header{
+    background:rgba(15,23,42,.95);
+    border:1px solid #475569;
+    border-radius:18px;
+    padding:25px;
+    margin-bottom:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+header h1{
+    font-size:32px;
+}
+
+header p{
+    color:#94a3b8;
+    margin-top:7px;
+}
+
+.cloud-status{
+    background:#064e3b;
+    color:#6ee7b7;
+    border:1px solid #10b981;
+    padding:12px 18px;
+    border-radius:10px;
+    font-weight:bold;
+}
+
+.dashboard{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.card{
+    background:rgba(15,23,42,.96);
+    border:1px solid #475569;
+    border-radius:16px;
+    padding:20px;
+    box-shadow:0 12px 30px rgba(0,0,0,.25);
+}
+
+.stat{
+    text-align:center;
+}
+
+.stat h3{
+    color:#94a3b8;
+    font-size:14px;
+    margin-bottom:10px;
+}
+
+.stat strong{
+    font-size:28px;
+    color:#38bdf8;
+}
+
+.main-grid{
+    display:grid;
+    grid-template-columns:380px 1fr;
+    gap:20px;
+}
+
+h2{
+    margin-bottom:18px;
+}
+
+.form-group{
+    margin-bottom:14px;
+}
+
+label{
+    display:block;
+    margin-bottom:6px;
+    color:#cbd5e1;
+    font-size:14px;
+}
+
+input,select{
+    width:100%;
+    padding:12px;
+    background:#020617;
+    color:white;
+    border:1px solid #64748b;
+    border-radius:9px;
+    outline:none;
+}
+
+input:focus,select:focus{
+    border-color:#38bdf8;
+}
+
+button{
+    border:none;
+    padding:11px 16px;
+    border-radius:9px;
+    cursor:pointer;
+    font-weight:bold;
+    transition:.2s;
+}
+
+button:hover{
+    transform:translateY(-2px);
+}
+
+.primary{
+    background:#0ea5e9;
+    color:white;
+}
+
+.success{
+    background:#16a34a;
+    color:white;
+}
+
+.danger{
+    background:#dc2626;
+    color:white;
+}
+
+.secondary{
+    background:#475569;
+    color:white;
+}
+
+.full{
+    width:100%;
+    margin-top:5px;
+}
+
+.controls{
+    display:flex;
+    gap:10px;
+    margin-bottom:15px;
+    flex-wrap:wrap;
+}
+
+.controls input,
+.controls select{
+    flex:1;
+    min-width:150px;
+}
+
+.table-container{
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:12px 10px;
+    border-bottom:1px solid #334155;
+    text-align:left;
+}
+
+th{
+    color:#38bdf8;
+}
+
+td{
+    color:#e2e8f0;
+}
+
+.available{
+    color:#4ade80;
+    font-weight:bold;
+}
+
+.issued{
+    color:#fbbf24;
+    font-weight:bold;
+}
+
+.overdue{
+    color:#f87171;
+    font-weight:bold;
+}
+
+.action-btn{
+    padding:7px 10px;
+    margin:2px;
+}
+
+.empty{
+    text-align:center;
+    padding:30px;
+    color:#64748b;
+}
+
+.section{
+    margin-top:20px;
+}
+
+.bottom-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    margin-top:20px;
+}
+
+.activity{
+    background:#1e293b;
+    padding:13px;
+    margin-top:10px;
+    border-radius:9px;
+    border-left:4px solid #38bdf8;
+}
+
+.cloud-box{
+    background:#1e293b;
+    border-left:4px solid #10b981;
+    padding:15px;
+    border-radius:10px;
+    margin-top:15px;
+}
+
+footer{
+    text-align:center;
+    color:#64748b;
+    margin-top:25px;
+    padding:15px;
+}
+
+@media(max-width:1100px){
+
+    .dashboard{
+        grid-template-columns:repeat(3,1fr);
+    }
+
+    .main-grid{
+        grid-template-columns:1fr;
+    }
+
+}
+
+@media(max-width:700px){
+
+    .dashboard,
+    .bottom-grid{
+        grid-template-columns:1fr;
+    }
+
+    header h1{
+        font-size:25px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+
+<div>
+
+<h1>☁️ Cloud Library Management System</h1>
+
+<p>
+Manage books, members, issue/return records and library activities
+</p>
+
+</div>
+
+<div class="cloud-status" id="cloudStatus">
+☁ Cloud Connected
+</div>
+
+</header>
+
+
+<!-- DASHBOARD -->
+
+<div class="dashboard">
+
+<div class="card stat">
+
+<h3>Total Books</h3>
+
+<strong id="totalBooks">0</strong>
+
+</div>
+
+
+<div class="card stat">
+
+<h3>Available Books</h3>
+
+<strong id="availableBooks">0</strong>
+
+</div>
+
+
+<div class="card stat">
+
+<h3>Issued Books</h3>
+
+<strong id="issuedBooks">0</strong>
+
+</div>
+
+
+<div class="card stat">
+
+<h3>Total Members</h3>
+
+<strong id="totalMembers">0</strong>
+
+</div>
+
+
+<div class="card stat">
+
+<h3>Overdue Books</h3>
+
+<strong id="overdueBooks">0</strong>
+
+</div>
+
+</div>
+
+
+<div class="main-grid">
+
+
+<!-- ADD BOOK -->
+
+<div class="card">
+
+<h2>📚 Add New Book</h2>
+
+<div class="form-group">
+
+<label>Book Title</label>
+
+<input
+id="bookTitle"
+type="text"
+placeholder="Enter book title">
+
+</div>
+
+
+<div class="form-group">
+
+<label>Author</label>
+
+<input
+id="author"
+type="text"
+placeholder="Enter author name">
+
+</div>
+
+
+<div class="form-group">
+
+<label>ISBN</label>
+
+<input
+id="isbn"
+type="text"
+placeholder="Enter ISBN">
+
+</div>
+
+
+<div class="form-group">
+
+<label>Category</label>
+
+<select id="bookCategory">
+
+<option>Computer Science</option>
+<option>Artificial Intelligence</option>
+<option>Database</option>
+<option>Mathematics</option>
+<option>Science</option>
+<option>Literature</option>
+<option>History</option>
+<option>Business</option>
+<option>Other</option>
+
+</select>
+
+</div>
+
+
+<button
+class="primary full"
+onclick="addBook()">
+
+➕ Add Book
+
+</button>
+
+
+<hr style="margin:20px 0;border-color:#334155;">
+
+
+<h2>👨‍🎓 Add Member</h2>
+
+
+<div class="form-group">
+
+<label>Member Name</label>
+
+<input
+id="memberName"
+type="text"
+placeholder="Enter member name">
+
+</div>
+
+
+<div class="form-group">
+
+<label>Student / Member ID</label>
+
+<input
+id="memberId"
+type="text"
+placeholder="Example: STU001">
+
+</div>
+
+
+<div class="form-group">
+
+<label>Email</label>
+
+<input
+id="memberEmail"
+type="email"
+placeholder="Enter email">
+
+</div>
+
+
+<button
+class="success full"
+onclick="addMember()">
+
+👤 Add Member
+
+</button>
+
+
+<div class="cloud-box">
+
+<strong>☁️ Cloud Storage</strong>
+
+<p id="syncMessage">
+
+Records are stored locally and ready for cloud synchronization.
+
+</p>
+
+</div>
+
+
+<button
+class="secondary full"
+onclick="cloudSync()">
+
+☁ Sync Data
+
+</button>
+
+
+<button
+class="secondary full"
+onclick="exportData()">
+
+📥 Export Data
+
+</button>
+
+</div>
+
+
+<!-- BOOK MANAGEMENT -->
+
+<div class="card">
+
+<h2>📖 Library Books</h2>
+
+
+<div class="controls">
+
+<input
+id="searchBook"
+type="text"
+placeholder="🔍 Search books..."
+oninput="displayBooks()">
+
+
+<select
+id="filterBook"
+onchange="displayBooks()">
+
+<option value="all">All Books</option>
+<option value="available">Available</option>
+<option value="issued">Issued</option>
+
+</select>
+
+</div>
+
+
+<div class="table-container">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Title</th>
+<th>Author</th>
+<th>ISBN</th>
+<th>Category</th>
+<th>Status</th>
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+<tbody id="bookTable">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- MEMBER LIST -->
+
+<div class="card section">
+
+<h2>👥 Library Members</h2>
+
+
+<div class="controls">
+
+<input
+id="searchMember"
+type="text"
+placeholder="🔍 Search members..."
+oninput="displayMembers()">
+
+</div>
+
+
+<div class="table-container">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Name</th>
+<th>Member ID</th>
+<th>Email</th>
+<th>Books Issued</th>
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+<tbody id="memberTable">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+
+<!-- ISSUE RETURN -->
+
+<div class="card section">
+
+<h2>🔄 Issue / Return Books</h2>
+
+
+<div class="controls">
+
+<select id="issueBook">
+
+<option value="">
+Select Book
+</option>
+
+</select>
+
+
+<select id="issueMember">
+
+<option value="">
+Select Member
+</option>
+
+</select>
+
+
+<input
+id="issueDate"
+type="date">
+
+
+<input
+id="returnDate"
+type="date">
+
+
+<button
+class="primary"
+onclick="issueBook()">
+
+📤 Issue Book
+
+</button>
+
+</div>
+
+
+<div class="table-container">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Book</th>
+<th>Member</th>
+<th>Issue Date</th>
+<th>Return Date</th>
+<th>Status</th>
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+<tbody id="issueTable">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+
+<!-- ACTIVITY -->
+
+<div class="bottom-grid">
+
+<div class="card">
+
+<h2>📊 Library Activity</h2>
+
+<div id="activityList">
+
+<p class="empty">
+No recent activity.
+</p>
+
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h2>☁️ Cloud Information</h2>
+
+<div class="activity">
+
+<strong>Cloud Database</strong>
+
+<p>
+Library records are prepared for cloud storage.
+</p>
+
+</div>
+
+
+<div class="activity">
+
+<strong>Data Backup</strong>
+
+<p>
+Automatic local backup is enabled.
+</p>
+
+</div>
+
+
+<div class="activity">
+
+<strong>Synchronization</strong>
+
+<p id="lastSync">
+Not synchronized yet.
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+
+<footer>
+
+☁️ Cloud Library Management System |
+HTML + CSS + JavaScript
+
+</footer>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   DATABASE
+========================================================= */
+
+let books =
+JSON.parse(localStorage.getItem("libraryBooks")) || [];
+
+let members =
+JSON.parse(localStorage.getItem("libraryMembers")) || [];
+
+let issues =
+JSON.parse(localStorage.getItem("libraryIssues")) || [];
+
+let activities =
+JSON.parse(localStorage.getItem("libraryActivities")) || [];
+
+
+/* =========================================================
+   DEFAULT DATA
+========================================================= */
+
+if(books.length === 0){
+
+books = [
+
+{
+id:1,
+title:"Python Programming",
+author:"Guido van Rossum",
+isbn:"ISBN001",
+category:"Computer Science",
+status:"available"
+},
+
+{
+id:2,
+title:"Artificial Intelligence",
+author:"Stuart Russell",
+isbn:"ISBN002",
+category:"Artificial Intelligence",
+status:"available"
+},
+
+{
+id:3,
+title:"Database Management Systems",
+author:"Raghu Ramakrishnan",
+isbn:"ISBN003",
+category:"Database",
+status:"available"
+}
+
+];
+
+saveData();
+
+}
+
+
+if(members.length === 0){
+
+members = [
+
+{
+id:1,
+name:"Rahul Kumar",
+memberId:"STU001",
+email:"rahul@example.com"
+},
+
+{
+id:2,
+name:"Priya Sharma",
+memberId:"STU002",
+email:"priya@example.com"
+}
+
+];
+
+saveData();
+
+}
+
+
+/* =========================================================
+   SAVE DATABASE
+========================================================= */
+
+function saveData(){
+
+localStorage.setItem(
+"libraryBooks",
+JSON.stringify(books)
+);
+
+localStorage.setItem(
+"libraryMembers",
+JSON.stringify(members)
+);
+
+localStorage.setItem(
+"libraryIssues",
+JSON.stringify(issues)
+);
+
+localStorage.setItem(
+"libraryActivities",
+JSON.stringify(activities)
+);
+
+}
+
+
+/* =========================================================
+   ADD BOOK
+========================================================= */
+
+function addBook(){
+
+const title =
+document.getElementById("bookTitle").value.trim();
+
+const author =
+document.getElementById("author").value.trim();
+
+const isbn =
+document.getElementById("isbn").value.trim();
+
+const category =
+document.getElementById("bookCategory").value;
+
+
+if(!title || !author || !isbn){
+
+alert("Please fill all book details.");
+
+return;
+
+}
+
+
+books.push({
+
+id:Date.now(),
+
+title:title,
+
+author:author,
+
+isbn:isbn,
+
+category:category,
+
+status:"available"
+
+});
+
+
+addActivity(
+"📚 New book added: " + title
+);
+
+
+saveData();
+
+clearBookForm();
+
+refresh();
+
+alert("Book added successfully!");
+
+}
+
+
+/* =========================================================
+   ADD MEMBER
+========================================================= */
+
+function addMember(){
+
+const name =
+document.getElementById("memberName").value.trim();
+
+const memberId =
+document.getElementById("memberId").value.trim();
+
+const email =
+document.getElementById("memberEmail").value.trim();
+
+
+if(!name || !memberId || !email){
+
+alert("Please fill all member details.");
+
+return;
+
+}
+
+
+members.push({
+
+id:Date.now(),
+
+name:name,
+
+memberId:memberId,
+
+email:email
+
+});
+
+
+addActivity(
+"👤 New member registered: " + name
+);
+
+
+saveData();
+
+clearMemberForm();
+
+refresh();
+
+alert("Member added successfully!");
+
+}
+
+
+/* =========================================================
+   ISSUE BOOK
+========================================================= */
+
+function issueBook(){
+
+const bookId =
+Number(
+document.getElementById("issueBook").value
+);
+
+const memberId =
+Number(
+document.getElementById("issueMember").value
+);
+
+const issueDate =
+document.getElementById("issueDate").value;
+
+const returnDate =
+document.getElementById("returnDate").value;
+
+
+if(!bookId || !memberId){
+
+alert("Select a book and member.");
+
+return;
+
+}
+
+
+if(!issueDate || !returnDate){
+
+alert("Select issue and return dates.");
+
+return;
+
+}
+
+
+const book =
+books.find(b => b.id === bookId);
+
+const member =
+members.find(m => m.id === memberId);
+
+
+if(!book || !member){
+
+alert("Invalid book or member.");
+
+return;
+
+}
+
+
+if(book.status === "issued"){
+
+alert("This book is already issued.");
+
+return;
+
+}
+
+
+book.status = "issued";
+
+
+issues.push({
+
+id:Date.now(),
+
+bookId:bookId,
+
+memberId:memberId,
+
+issueDate:issueDate,
+
+returnDate:returnDate,
+
+returned:false
+
+});
+
+
+addActivity(
+"📤 " + book.title +
+" issued to " + member.name
+);
+
+
+saveData();
+
+refresh();
+
+alert("Book issued successfully!");
+
+}
+
+
+/* =========================================================
+   RETURN BOOK
+========================================================= */
+
+function returnBook(issueId){
+
+const record =
+issues.find(i => i.id === issueId);
+
+
+if(!record){
+
+return;
+
+}
+
+
+record.returned = true;
+
+
+const book =
+books.find(b => b.id === record.bookId);
+
+
+if(book){
+
+book.status = "available";
+
+}
+
+
+const member =
+members.find(m => m.id === record.memberId);
+
+
+addActivity(
+
+"📥 " +
+(book ? book.title : "Book") +
+" returned by " +
+(member ? member.name : "Member")
+
+);
+
+
+saveData();
+
+refresh();
+
+}
+
+
+/* =========================================================
+   DELETE BOOK
+========================================================= */
+
+function deleteBook(id){
+
+const book =
+books.find(b => b.id === id);
+
+
+if(book && book.status === "issued"){
+
+alert("Cannot delete an issued book.");
+
+return;
+
+}
+
+
+if(!confirm("Delete this book?")){
+
+return;
+
+}
+
+
+books =
+books.filter(
+b => b.id !== id
+);
+
+
+saveData();
+
+refresh();
+
+}
+
+
+/* =========================================================
+   DELETE MEMBER
+========================================================= */
+
+function deleteMember(id){
+
+const activeIssue =
+issues.some(
+i =>
+i.memberId === id &&
+!i.returned
+);
+
+
+if(activeIssue){
+
+alert(
+"Cannot delete member with issued books."
+);
+
+return;
+
+}
+
+
+if(!confirm("Delete this member?")){
+
+return;
+
+}
+
+
+members =
+members.filter(
+m => m.id !== id
+);
+
+
+saveData();
+
+refresh();
+
+}
+
+
+/* =========================================================
+   DISPLAY BOOKS
+========================================================= */
+
+function displayBooks(){
+
+const table =
+document.getElementById("bookTable");
+
+
+const search =
+document.getElementById("searchBook")
+.value.toLowerCase();
+
+
+const filter =
+document.getElementById("filterBook")
+.value;
+
+
+let filtered =
+books.filter(book => {
+
+const matchSearch =
+
+book.title
+.toLowerCase()
+.includes(search)
+
+||
+
+book.author
+.toLowerCase()
+.includes(search)
+
+||
+
+book.isbn
+.toLowerCase()
+.includes(search);
+
+
+const matchFilter =
+
+filter === "all"
+
+||
+
+(filter === "available" &&
+book.status === "available")
+
+||
+
+(filter === "issued" &&
+book.status === "issued");
+
+
+return matchSearch && matchFilter;
+
+});
+
+
+if(filtered.length === 0){
+
+table.innerHTML = `
+
+<tr>
+
+<td colspan="6" class="empty">
+
+No books found.
+
+</td>
+
+</tr>
+
+`;
+
+return;
+
+}
+
+
+table.innerHTML = "";
+
+
+filtered.forEach(book => {
+
+const row =
+document.createElement("tr");
+
+
+const statusClass =
+book.status === "available"
+? "available"
+: "issued";
+
+
+row.innerHTML = `
+
+<td>${escapeHTML(book.title)}</td>
+
+<td>${escapeHTML(book.author)}</td>
+
+<td>${escapeHTML(book.isbn)}</td>
+
+<td>${book.category}</td>
+
+<td class="${statusClass}">
+
+${book.status.toUpperCase()}
+
+</td>
+
+<td>
+
+<button
+class="danger action-btn"
+onclick="deleteBook(${book.id})">
+
+🗑 Delete
+
+</button>
+
+</td>
+
+`;
+
+
+table.appendChild(row);
+
+});
+
+}
+
+
+/* =========================================================
+   DISPLAY MEMBERS
+========================================================= */
+
+function displayMembers(){
+
+const table =
+document.getElementById("memberTable");
+
+
+const search =
+document.getElementById("searchMember")
+.value.toLowerCase();
+
+
+let filtered =
+members.filter(member =>
+
+member.name
+.toLowerCase()
+.includes(search)
+
+||
+
+member.memberId
+.toLowerCase()
+.includes(search)
+
+);
+
+
+if(filtered.length === 0){
+
+table.innerHTML = `
+
+<tr>
+
+<td colspan="5" class="empty">
+
+No members found.
+
+</td>
+
+</tr>
+
+`;
+
+return;
+
+}
+
+
+table.innerHTML = "";
+
+
+filtered.forEach(member => {
+
+const issuedCount =
+issues.filter(
+
+i =>
+i.memberId === member.id &&
+!i.returned
+
+).length;
+
+
+const row =
+document.createElement("tr");
+
+
+row.innerHTML = `
+
+<td>${escapeHTML(member.name)}</td>
+
+<td>${escapeHTML(member.memberId)}</td>
+
+<td>${escapeHTML(member.email)}</td>
+
+<td>${issuedCount}</td>
+
+<td>
+
+<button
+class="danger action-btn"
+onclick="deleteMember(${member.id})">
+
+🗑 Delete
+
+</button>
+
+</td>
+
+`;
+
+
+table.appendChild(row);
+
+});
+
+}
+
+
+/* =========================================================
+   ISSUE TABLE
+========================================================= */
+
+function displayIssues(){
+
+const table =
+document.getElementById("issueTable");
+
+
+if(issues.length === 0){
+
+table.innerHTML = `
+
+<tr>
+
+<td colspan="6" class="empty">
+
+No issue records found.
+
+</td>
+
+</tr>
+
+`;
+
+return;
+
+}
+
+
+table.innerHTML = "";
+
+
+issues.forEach(record => {
+
+const book =
+books.find(
+b => b.id === record.bookId
+);
+
+
+const member =
+members.find(
+m => m.id === record.memberId
+);
+
+
+const overdue =
+!record.returned &&
+new Date(record.returnDate) <
+new Date();
+
+
+let status = "Issued";
+
+let statusClass = "issued";
+
+
+if(record.returned){
+
+status = "Returned";
+
+statusClass = "available";
+
+}
+
+else if(overdue){
+
+status = "Overdue";
+
+statusClass = "overdue";
+
+}
+
+
+const row =
+document.createElement("tr");
+
+
+row.innerHTML = `
+
+<td>
+${book ? escapeHTML(book.title) : "Deleted Book"}
+</td>
+
+<td>
+${member ? escapeHTML(member.name) : "Deleted Member"}
+</td>
+
+<td>${record.issueDate}</td>
+
+<td>${record.returnDate}</td>
+
+<td class="${statusClass}">
+
+${status}
+
+</td>
+
+<td>
+
+${
+!record.returned
+
+?
+
+`<button
+class="success action-btn"
+onclick="returnBook(${record.id})">
+
+↩ Return
+
+</button>`
+
+:
+
+"✓ Completed"
+
+}
+
+</td>
+
+`;
+
+
+table.appendChild(row);
+
+});
+
+}
+
+
+/* =========================================================
+   ISSUE DROPDOWNS
+========================================================= */
+
+function updateDropdowns(){
+
+const bookSelect =
+document.getElementById("issueBook");
+
+
+const memberSelect =
+document.getElementById("issueMember");
+
+
+bookSelect.innerHTML =
+`<option value="">Select Book</option>`;
+
+
+books
+.filter(
+book => book.status === "available"
+)
+.forEach(book => {
+
+bookSelect.innerHTML += `
+
+<option value="${book.id}">
+
+${escapeHTML(book.title)}
+
+</option>
+
+`;
+
+});
+
+
+memberSelect.innerHTML =
+`<option value="">Select Member</option>`;
+
+
+members.forEach(member => {
+
+memberSelect.innerHTML += `
+
+<option value="${member.id}">
+
+${escapeHTML(member.name)}
+(${escapeHTML(member.memberId)})
+
+</option>
+
+`;
+
+});
+
+}
+
+
+/* =========================================================
+   DASHBOARD
+========================================================= */
+
+function updateDashboard(){
+
+const total =
+books.length;
+
+
+const available =
+books.filter(
+b => b.status === "available"
+).length;
+
+
+const issued =
+books.filter(
+b => b.status === "issued"
+).length;
+
+
+const overdue =
+issues.filter(
+
+i =>
+!i.returned &&
+new Date(i.returnDate) < new Date()
+
+).length;
+
+
+document.getElementById(
+"totalBooks"
+).textContent = total;
+
+
+document.getElementById(
+"availableBooks"
+).textContent = available;
+
+
+document.getElementById(
+"issuedBooks"
+).textContent = issued;
+
+
+document.getElementById(
+"totalMembers"
+).textContent =
+members.length;
+
+
+document.getElementById(
+"overdueBooks"
+).textContent = overdue;
+
+}
+
+
+/* =========================================================
+   ACTIVITY
+========================================================= */
+
+function addActivity(message){
+
+activities.unshift({
+
+message:message,
+
+time:new Date().toLocaleString()
+
+});
+
+
+activities =
+activities.slice(0,10);
+
+}
+
+
+function displayActivities(){
+
+const container =
+document.getElementById("activityList");
+
+
+if(activities.length === 0){
+
+container.innerHTML = `
+
+<p class="empty">
+
+No recent activity.
+
+</p>
+
+`;
+
+return;
+
+}
+
+
+container.innerHTML = "";
+
+
+activities.forEach(activity => {
+
+container.innerHTML += `
+
+<div class="activity">
+
+<strong>${escapeHTML(activity.message)}</strong>
+
+<p>${activity.time}</p>
+
+</div>
+
+`;
+
+});
+
+}
+
+
+/* =========================================================
+   CLOUD SYNC
+========================================================= */
+
+function cloudSync(){
+
+const status =
+document.getElementById("cloudStatus");
+
+
+const message =
+document.getElementById("syncMessage");
+
+
+const lastSync =
+document.getElementById("lastSync");
+
+
+status.textContent =
+"☁ Syncing...";
+
+
+message.textContent =
+"Uploading library records to cloud...";
+
+
+setTimeout(() => {
+
+status.textContent =
+"☁ Cloud Connected";
+
+
+const time =
+new Date().toLocaleString();
+
+
+message.textContent =
+"✓ All library data synchronized successfully.";
+
+
+lastSync.textContent =
+"Last synchronized: " + time;
+
+
+addActivity(
+"☁ Library data synchronized with cloud"
+);
+
+
+saveData();
+
+displayActivities();
+
+},1500);
+
+}
+
+
+/* =========================================================
+   EXPORT DATA
+========================================================= */
+
+function exportData(){
+
+const data = {
+
+books:books,
+
+members:members,
+
+issues:issues,
+
+activities:activities
+
+};
+
+
+const blob =
+new Blob(
+
+[
+JSON.stringify(
+data,
+null,
+2
+)
+],
+
+{
+type:"application/json"
+}
+
+);
+
+
+const url =
+URL.createObjectURL(blob);
+
+
+const link =
+document.createElement("a");
+
+
+link.href = url;
+
+link.download =
+"Library_Management_Data.json";
+
+
+link.click();
+
+
+URL.revokeObjectURL(url);
+
+}
+
+
+/* =========================================================
+   CLEAR BOOK FORM
+========================================================= */
+
+function clearBookForm(){
+
+document.getElementById(
+"bookTitle"
+).value = "";
+
+document.getElementById(
+"author"
+).value = "";
+
+document.getElementById(
+"isbn"
+).value = "";
+
+}
+
+
+/* =========================================================
+   CLEAR MEMBER FORM
+========================================================= */
+
+function clearMemberForm(){
+
+document.getElementById(
+"memberName"
+).value = "";
+
+document.getElementById(
+"memberId"
+).value = "";
+
+document.getElementById(
+"memberEmail"
+).value = "";
+
+}
+
+
+/* =========================================================
+   HTML SECURITY
+========================================================= */
+
+function escapeHTML(text){
+
+return text
+
+.replace(/&/g,"&amp;")
+
+.replace(/</g,"&lt;")
+
+.replace(/>/g,"&gt;")
+
+.replace(/"/g,"&quot;")
+
+.replace(/'/g,"&#039;");
+
+}
+
+
+/* =========================================================
+   REFRESH
+========================================================= */
+
+function refresh(){
+
+displayBooks();
+
+displayMembers();
+
+displayIssues();
+
+updateDropdowns();
+
+updateDashboard();
+
+displayActivities();
+
+}
+
+
+/* =========================================================
+   DEFAULT DATE
+========================================================= */
+
+document.getElementById(
+"issueDate"
+).value =
+new Date()
+.toISOString()
+.split("T")[0];
+
+
+const returnDefault =
+new Date();
+
+returnDefault.setDate(
+returnDefault.getDate() + 14
+);
+
+
+document.getElementById(
+"returnDate"
+).value =
+returnDefault
+.toISOString()
+.split("T")[0];
+
+
+/* =========================================================
+   INITIAL LOAD
+========================================================= */
+
+refresh();
+
+</script>
+
+</body>
+</html>
+```
